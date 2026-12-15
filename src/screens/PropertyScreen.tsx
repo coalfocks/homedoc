@@ -75,6 +75,16 @@ const PropertyScreen: React.FC<PropertyScreenProps> = ({
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
+            // Scan records are intentionally visible to more roles than are
+            // allowed to delete a property. Check the stricter permission
+            // before removing any irreversible storage objects.
+            const { data: canDelete, error: permissionError } =
+              await supabase.rpc('current_user_can_manage_property', {
+                p_property_id: property.id,
+              });
+
+            if (permissionError || !canDelete) return;
+
             const { data: scans, error: scansError } = await supabase
               .from('property_scans')
               .select('storage_path')

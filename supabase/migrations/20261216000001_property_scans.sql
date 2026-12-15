@@ -124,7 +124,9 @@ begin
 
     if tg_op = 'INSERT' and auth.uid() is not null then
         new.created_by := auth.uid();
-    elsif tg_op = 'UPDATE' then
+    elsif tg_op = 'UPDATE'
+      and new.created_by is not null
+      and new.created_by is distinct from old.created_by then
         new.created_by := old.created_by;
     end if;
 
@@ -148,7 +150,9 @@ as $function$
 begin
     if tg_op = 'INSERT' and auth.uid() is not null then
         new.created_by := auth.uid();
-    elsif tg_op = 'UPDATE' then
+    elsif tg_op = 'UPDATE'
+      and new.created_by is not null
+      and new.created_by is distinct from old.created_by then
         new.created_by := old.created_by;
     end if;
     return new;

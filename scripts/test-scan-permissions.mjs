@@ -275,6 +275,43 @@ try {
     );
   }
 
+  // A scan can survive deletion of a collaborator account. The foreign-key
+  // ON DELETE SET NULL action must not be undone by creator immutability.
+  const survivingScan = id(169);
+  const survivingAnnotation = id(179);
+  await setUser(users.collaborator);
+  await insertScan({
+    scanId: survivingScan,
+    propertyId: sharedProperty,
+    createdBy: users.collaborator,
+  });
+  await db.query(
+    `insert into scan_annotations(
+       id,scan_id,position_x,position_y,position_z,title
+     ) values ($1,$2,0,0,0,'Surviving pin')`,
+    [survivingAnnotation, survivingScan],
+  );
+  await resetRole();
+  await db.query('delete from auth.users where id=$1', [users.collaborator]);
+  assert.equal(
+    (
+      await db.query('select created_by from property_scans where id=$1', [
+        survivingScan,
+      ])
+    ).rows[0].created_by,
+    null,
+    'a surviving scan nulls the deleted creator',
+  );
+  assert.equal(
+    (
+      await db.query('select created_by from scan_annotations where id=$1', [
+        survivingAnnotation,
+      ])
+    ).rows[0].created_by,
+    null,
+    'a surviving annotation nulls the deleted creator',
+  );
+
   for (const userId of [users.stranger, users.contractor]) {
     await setUser(userId);
     assert.equal(await visibleCount('property_scans'), 0);
