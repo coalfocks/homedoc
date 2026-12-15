@@ -75,6 +75,21 @@ const PropertyScreen: React.FC<PropertyScreenProps> = ({
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
+            const { data: scans, error: scansError } = await supabase
+              .from('property_scans')
+              .select('storage_path')
+              .eq('property_id', property.id);
+
+            if (scansError) return;
+
+            const scanPaths = (scans ?? []).map((scan) => scan.storage_path);
+            if (scanPaths.length > 0) {
+              const { error: storageError } = await supabase.storage
+                .from('scans')
+                .remove(scanPaths);
+              if (storageError) return;
+            }
+
             const { error: deleteError } = await supabase
               .from('properties')
               .delete()

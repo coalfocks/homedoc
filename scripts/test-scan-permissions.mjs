@@ -343,6 +343,20 @@ try {
   );
 
   await setUser(users.owner);
+  await assert.rejects(
+    db.query('delete from property_scans where id=$1', [sharedScan]),
+    {
+      code: 'P0001',
+      message: 'Delete the 3D scan file before deleting its record',
+    },
+  );
+  assert.equal(
+    await visibleCount('property_scans', 'id=$1', [sharedScan]),
+    1,
+    'metadata remains while its bound object exists',
+  );
+
+  await setUser(users.owner);
   for (const sizeBytes of [0, 157286401]) {
     const invalidScanId = id(190 + (sizeBytes === 0 ? 0 : 1));
     await assert.rejects(
@@ -377,6 +391,13 @@ try {
       message:
         'The selected area must belong to the same property as the 3D scan',
     },
+  );
+  await assert.rejects(
+    db.query(
+      'update property_scans set property_id=$1,storage_path=$2 where id=$3',
+      [foreignProperty, scanPath(foreignProperty, sharedScan), sharedScan],
+    ),
+    { code: '23514', message: 'A 3D scan cannot be moved after it is created' },
   );
   await assert.rejects(
     db.query(
@@ -495,6 +516,28 @@ try {
        id,scan_id,position_x,position_y,position_z,title
      ) values ($1,$2,0,0,0,'Cascade pin')`,
     [cascadeAnnotation, cascadeScan],
+  );
+  await db.query(
+    'insert into storage.objects(bucket_id,name,owner) values ($1,$2,$3)',
+    ['scans', scanPath(cascadeProperty, cascadeScan), users.cascade],
+  );
+  await assert.rejects(
+    db.query('delete from properties where id=$1 returning id', [
+      cascadeProperty,
+    ]),
+    {
+      code: 'P0001',
+      message: 'Delete the 3D scan file before deleting its record',
+    },
+  );
+  assert.equal(
+    await visibleCount('property_scans', 'id=$1', [cascadeScan]),
+    1,
+    'property cascade cannot orphan a bound scan object',
+  );
+  await db.query(
+    "delete from storage.objects where bucket_id='scans' and name=$1",
+    [scanPath(cascadeProperty, cascadeScan)],
   );
   assert.equal(
     (

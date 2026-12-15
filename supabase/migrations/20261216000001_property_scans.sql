@@ -101,6 +101,16 @@ security definer
 set search_path = ''
 as $function$
 begin
+    if tg_op = 'UPDATE' and (
+        new.id is distinct from old.id
+        or new.property_id is distinct from old.property_id
+        or new.storage_path is distinct from old.storage_path
+    ) then
+        raise exception using
+            errcode = '23514',
+            message = 'A 3D scan cannot be moved after it is created';
+    end if;
+
     if new.area_id is not null and not exists (
         select 1
         from public.areas as a
@@ -230,12 +240,6 @@ create trigger enforce_property_scan_limit_before_insert
     for each row
     execute function public.enforce_property_scan_limit();
 
-create trigger enforce_property_scan_limit_before_property_change
-    before update of property_id on public.property_scans
-    for each row
-    when (old.property_id is distinct from new.property_id)
-    execute function public.enforce_property_scan_limit();
-
 create or replace function public.enforce_scan_annotation_limit()
 returns trigger
 language plpgsql
@@ -309,6 +313,35 @@ create trigger scan_annotations_updated_at
     before update on public.scan_annotations
     for each row
     execute function public.handle_updated_at();
+
+create or replace function public.prevent_property_scan_metadata_orphan()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+    if exists (
+        select 1
+        from storage.objects as object
+        where object.bucket_id = 'scans'
+          and object.name = old.storage_path
+    ) then
+        raise exception using
+            errcode = 'P0001',
+            message = 'Delete the 3D scan file before deleting its record';
+    end if;
+    return old;
+end;
+$function$;
+
+revoke all on function public.prevent_property_scan_metadata_orphan()
+    from public, anon, authenticated, service_role;
+
+create trigger prevent_property_scan_metadata_orphan_before_delete
+    before delete on public.property_scans
+    for each row
+    execute function public.prevent_property_scan_metadata_orphan();
 
 alter table public.property_scans enable row level security;
 alter table public.scan_annotations enable row level security;

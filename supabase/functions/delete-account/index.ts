@@ -34,7 +34,6 @@ serve(async (req: Request) => {
 
   try {
     const imagePathsToDelete = new Set<string>();
-    const scanPathsToDelete = new Set<string>();
 
     const { data: properties, error: propertyError } = await adminClient
       .from('properties')
@@ -85,8 +84,19 @@ serve(async (req: Request) => {
         return jsonError(500, scansError.message);
       }
 
+      const scanPathsToDelete = new Set<string>();
       for (const scan of scans ?? []) {
         addStoragePath(scanPathsToDelete, scan.storage_path);
+      }
+
+      if (scanPathsToDelete.size > 0) {
+        const { error: scanStorageDeleteError } = await adminClient.storage
+          .from('scans')
+          .remove([...scanPathsToDelete]);
+
+        if (scanStorageDeleteError) {
+          return jsonError(500, scanStorageDeleteError.message);
+        }
       }
 
       const { data: areas, error: areaError } = await adminClient
@@ -170,16 +180,6 @@ serve(async (req: Request) => {
 
       if (storageDeleteError) {
         return jsonError(500, storageDeleteError.message);
-      }
-    }
-
-    if (scanPathsToDelete.size > 0) {
-      const { error: scanStorageDeleteError } = await adminClient.storage
-        .from('scans')
-        .remove([...scanPathsToDelete]);
-
-      if (scanStorageDeleteError) {
-        return jsonError(500, scanStorageDeleteError.message);
       }
     }
 

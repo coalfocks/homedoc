@@ -14,6 +14,7 @@ const deletedScanPaths = [
 const handedOffScanPath = `${handedOffPropertyId}/00000000-0000-4000-8000-000000000022.glb`;
 
 const calls = [];
+const events = [];
 
 const execute = (query, mode) => {
   calls.push({
@@ -24,6 +25,7 @@ const execute = (query, mode) => {
     payload: query.payload,
     mode,
   });
+  events.push(`${query.operation}:${query.table}`);
   const filter = (name) => query.filters.find(([key]) => key === name)?.[1];
 
   if (query.table === 'properties' && query.operation === 'select') {
@@ -138,6 +140,7 @@ const adminClient = {
     from: (bucket) => ({
       remove: async (paths) => {
         removed.push({ bucket, paths });
+        events.push(`remove:${bucket}`);
         return { error: null };
       },
     }),
@@ -218,6 +221,10 @@ const scanReads = calls.filter(
 );
 assert.equal(scanReads.length, 1, 'only a property being deleted is scanned');
 assert.deepEqual(scanReads[0].filters, [['property_id', deletedPropertyId]]);
+assert.ok(
+  events.indexOf('remove:scans') < events.indexOf('delete:properties'),
+  'scan storage cleanup completes before property metadata is deleted',
+);
 assert.equal(
   removed[0].paths.includes(handedOffScanPath),
   false,

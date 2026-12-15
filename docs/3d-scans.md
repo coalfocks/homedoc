@@ -54,6 +54,12 @@ back to the exact metadata row. Upload additionally requires the row's
 `created_by` to match the caller. There is intentionally no storage `UPDATE`
 policy; replacement requires a new scan row/object flow.
 
+Scan UUID, property, and storage path are immutable after creation. A database
+trigger also refuses to delete scan metadata (including through a property
+cascade) while the bound Storage row still exists. Property and account deletion
+therefore remove scan objects first; if Storage cleanup fails, metadata remains
+available for a safe retry.
+
 ## Access and threat notes
 
 - Property owners, household members, and active property collaborators can
@@ -66,6 +72,8 @@ policy; replacement requires a new scan row/object flow.
 - Cross-property area references, forged creators, non-finite coordinates,
   partial normals, oversize metadata, and limit races are rejected in the
   database.
+- Direct metadata deletion cannot bypass scan quotas or strand an inaccessible
+  GLB: the bound object must be removed first.
 - Account deletion removes scan objects only for properties that are actually
   deleted. Scans remain when a property is handed to a replacement owner.
 
