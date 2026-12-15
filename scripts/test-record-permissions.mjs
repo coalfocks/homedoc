@@ -44,7 +44,13 @@ try {
     create function auth.role() returns text language sql stable as
       $$ select current_user::text $$;
     create schema storage;
-    create table storage.buckets(id text primary key, name text, public boolean);
+    create table storage.buckets(
+      id text primary key,
+      name text,
+      public boolean,
+      file_size_limit bigint,
+      allowed_mime_types text[]
+    );
     create table storage.objects(id uuid default gen_random_uuid() primary key, bucket_id text, name text, owner uuid);
     alter table storage.objects enable row level security;
     grant usage on schema public, auth, storage to authenticated, anon;
