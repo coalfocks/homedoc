@@ -9,7 +9,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Constants from 'expo-constants';
 import { Text } from '@rneui/themed';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
@@ -17,13 +16,9 @@ import { theme } from '../utils/theme';
 
 const appUrl = 'https://app.homedocumentation.com';
 const privacyUrl = 'https://homedocumentation.com/privacy';
-const betaEmail = 'mailto:cfox@skriber.com?subject=HomeDoc beta access';
-const extra = Constants.expoConfig?.extra ?? {};
-const testFlightUrl =
-  process.env.EXPO_PUBLIC_HOMEDOC_TESTFLIGHT_URL ||
-  (typeof extra.testFlightUrl === 'string' && extra.testFlightUrl) ||
-  betaEmail;
-const isTestFlightConfigured = testFlightUrl !== betaEmail;
+const supportUrl = 'https://homedocumentation.com/support';
+const appStoreUrl =
+  'https://apps.apple.com/us/app/homedoc-home-documentation/id6779373725';
 const recordPhotoUrl =
   'https://images.unsplash.com/photo-1676210134188-4c05dd172f89?auto=format&fit=crop&w=900&q=80';
 
@@ -47,8 +42,8 @@ const openUrl = (url: string) => {
 const previewRecords = [
   {
     icon: 'camera' as const,
-    label: 'Kitchen sink',
-    detail: 'Shutoff location, disposal model, plumber note',
+    label: 'Kitchen wall paint',
+    detail: 'Soft Sage · Satin finish · Extra can in garage',
     tone: 'orange' as const,
   },
   {
@@ -75,7 +70,7 @@ const messyRecords = [
 const organizedRecords = [
   'Room-by-room records with photos and notes',
   'Product and warranty details tied to the property',
-  'Scoped context for contractors and repairs',
+  'Share just the area a contractor needs',
   'A clean handoff when ownership or management changes',
 ];
 
@@ -129,7 +124,7 @@ const AppPreview = () => (
         />
         <View style={styles.photoBadge}>
           <Icon name="camera" size={13} color={marketingPalette.inkDark} />
-          <Text style={styles.photoBadgeText}>Kitchen sink record</Text>
+          <Text style={styles.photoBadgeText}>Kitchen</Text>
         </View>
       </View>
 
@@ -267,10 +262,11 @@ export const MarketingScreen = () => {
           <Logo size={34} color={marketingPalette.ink} />
           <View>
             <Text style={styles.brandName}>HomeDoc</Text>
-            <Text style={styles.brandTag}>Property memory</Text>
+            <Text style={styles.brandTag}>Home records</Text>
           </View>
         </View>
         <TouchableOpacity
+          accessibilityRole="link"
           style={styles.navButton}
           onPress={() => openUrl(appUrl)}
         >
@@ -280,38 +276,35 @@ export const MarketingScreen = () => {
 
       <View style={[styles.hero, isNarrow && styles.heroNarrow]}>
         <View style={styles.heroCopy}>
-          <Text style={styles.kicker}>
-            Home records that survive the handoff
-          </Text>
+          <Text style={styles.kicker}>Home maintenance, room by room</Text>
           <Text style={[styles.heroTitle, isNarrow && styles.heroTitleNarrow]}>
-            Give every property a memory that lasts.
+            Which paint did we use in the kitchen?
           </Text>
           <Text style={[styles.heroBody, isNarrow && styles.heroBodyNarrow]}>
-            HomeDoc keeps repairs, room notes, photos, appliance details,
-            contractor context, and handoff records in one private place.
+            Save a photo of the paint label, the furnace filter size, or the
+            plumber’s repair notes. Find them by room the next time you need
+            them.
           </Text>
           <View style={styles.heroActions}>
             <TouchableOpacity
+              accessibilityRole="link"
               style={styles.primaryAction}
-              onPress={() => openUrl(appUrl)}
+              onPress={() => openUrl(appStoreUrl)}
             >
-              <Text style={styles.primaryActionText}>Try on the web</Text>
+              <Text style={styles.primaryActionText}>
+                View on the App Store
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="link"
               style={styles.secondaryAction}
-              onPress={() => openUrl(testFlightUrl)}
+              onPress={() => openUrl(appUrl)}
             >
-              <Text style={styles.secondaryActionText}>
-                {isTestFlightConfigured
-                  ? 'Try on iPhone'
-                  : 'Request iPhone access'}
-              </Text>
+              <Text style={styles.secondaryActionText}>Try on the web</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.heroNote}>
-            {isTestFlightConfigured
-              ? 'Use HomeDoc in your browser or on iPhone through TestFlight. Your account and property records work across both.'
-              : 'The web beta is open. Contact us for iPhone beta access.'}
+            One home is free. Use the same account on iPhone and the web.
           </Text>
         </View>
 
@@ -325,7 +318,7 @@ export const MarketingScreen = () => {
           style={[styles.compareIntro, isNarrow && styles.compareIntroNarrow]}
         >
           <Text style={styles.sectionTitle}>
-            Every property creates a trail. HomeDoc makes it usable.
+            Keep the details with the home.
           </Text>
         </View>
         <View
@@ -358,26 +351,35 @@ export const MarketingScreen = () => {
         ))}
       </View>
 
-      <View style={[styles.betaBand, isNarrow && styles.betaBandNarrow]}>
-        <View style={styles.betaCopy}>
-          <Text style={styles.betaTitle}>Start with one real property.</Text>
-          <Text style={styles.betaBody}>
-            The beta is built for people who already have inspections, repairs,
-            contractor texts, photos, warranties, or project notes worth
-            keeping.
+      <View style={[styles.startBand, isNarrow && styles.startBandNarrow]}>
+        <View style={styles.startCopy}>
+          <Text style={styles.startTitle}>Start with one room.</Text>
+          <Text style={styles.startBody}>
+            Add a home, pick a room and save one photo with a note. If you
+            manage more than one property, HomeDoc Pro lets you add more homes.
           </Text>
         </View>
         <TouchableOpacity
-          style={styles.betaButton}
-          onPress={() => openUrl(appUrl)}
+          accessibilityRole="link"
+          style={styles.startButton}
+          onPress={() => openUrl(appStoreUrl)}
         >
-          <Text style={styles.betaButtonText}>Start on the web</Text>
+          <Text style={styles.startButtonText}>View on the App Store</Text>
         </TouchableOpacity>
       </View>
 
       {Platform.OS === 'web' ? <View style={styles.footerSpacer} /> : null}
       <View style={styles.footer}>
-        <Text style={styles.footerText}>HomeDoc beta · 2026</Text>
+        <Text style={styles.footerText}>
+          © HomeDoc {new Date().getFullYear()}
+        </Text>
+        <TouchableOpacity
+          accessibilityRole="link"
+          onPress={() => openUrl(supportUrl)}
+          style={styles.footerLinkButton}
+        >
+          <Text style={styles.footerLink}>Support</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="link"
           onPress={() => openUrl(privacyUrl)}
@@ -504,7 +506,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: theme.borderRadius.sm,
     paddingHorizontal: 20,
-    backgroundColor: marketingPalette.orange,
+    backgroundColor: marketingPalette.orangeDark,
   },
   primaryActionText: {
     color: '#FFFFFF',
@@ -872,7 +874,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
   },
-  betaBand: {
+  startBand: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -884,35 +886,35 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16, 43, 40, 0.28)',
     marginBottom: 32,
   },
-  betaBandNarrow: {
+  startBandNarrow: {
     flexDirection: 'column',
     alignItems: 'stretch',
   },
-  betaCopy: {
+  startCopy: {
     flex: 1,
     minWidth: 0,
   },
-  betaTitle: {
+  startTitle: {
     color: theme.colors.text.inverse,
     fontSize: 25,
     lineHeight: 31,
     fontWeight: '800',
     marginBottom: 8,
   },
-  betaBody: {
+  startBody: {
     color: 'rgba(255, 255, 255, 0.78)',
     fontSize: 16,
     lineHeight: 24,
     maxWidth: 720,
   },
-  betaButton: {
+  startButton: {
     minHeight: 46,
     justifyContent: 'center',
     borderRadius: theme.borderRadius.sm,
     paddingHorizontal: 18,
     backgroundColor: '#FFFFFF',
   },
-  betaButtonText: {
+  startButtonText: {
     color: marketingPalette.inkDark,
     fontWeight: '800',
   },

@@ -333,39 +333,42 @@ const AuthScreen: React.FC = () => {
             </View>
           ) : null}
 
-          <View style={styles.betaNotice}>
-            <Text style={styles.betaNoticeTitle}>Free beta</Text>
-            <Text style={styles.betaNoticeBody}>
-              Beta access is free. HomeDoc stores home details, addresses, and
-              photos in your account.
+          <View style={styles.accountNotice}>
+            <Text style={styles.accountNoticeTitle}>Your home records</Text>
+            <Text style={styles.accountNoticeBody}>
+              Basic records for one home are free. HomeDoc stores home details,
+              addresses, and photos in your account. Only people with access to
+              a record can see its photos.
             </Text>
-            <Text style={styles.betaNoticeBody}>
-              During beta, uploaded images are private to people with record
-              access. AI planning may send todo context to our AI provider to
-              generate a plan, with your permission. Beta accounts include 20 AI
-              requests per calendar month; questions, plans and chat each use a
-              request.
+            <Text style={styles.accountNoticeBody}>
+              With your permission, HomeDoc sends task details to our AI
+              provider for planning. Each set of questions, plan, or chat reply
+              uses one request from your monthly allowance.
             </Text>
-            <View style={styles.betaNoticeActions}>
+            <View style={styles.accountNoticeActions}>
               <PrivacyPolicyLink
-                style={styles.betaNoticeButton}
-                textStyle={styles.betaNoticeButtonText}
+                style={styles.accountNoticeButton}
+                textStyle={styles.accountNoticeButtonText}
               />
               <TouchableOpacity
-                style={styles.betaNoticeButton}
+                style={styles.accountNoticeButton}
                 onPress={() =>
                   openFeedbackEmail('Privacy or data request', normalizedEmail)
                 }
               >
-                <Text style={styles.betaNoticeButtonText}>Privacy request</Text>
+                <Text style={styles.accountNoticeButtonText}>
+                  Privacy request
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.betaNoticeButton}
+                style={styles.accountNoticeButton}
                 onPress={() =>
                   openFeedbackEmail('Account deletion request', normalizedEmail)
                 }
               >
-                <Text style={styles.betaNoticeButtonText}>Delete account</Text>
+                <Text style={styles.accountNoticeButtonText}>
+                  Delete account
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -469,7 +472,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text.secondary,
     fontSize: theme.typography.caption.fontSize,
   },
-  betaNotice: {
+  accountNotice: {
     padding: theme.spacing.md,
     borderRadius: theme.borderRadius.sm,
     backgroundColor: 'rgba(23, 59, 53, 0.07)',
@@ -478,22 +481,22 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.md,
     marginBottom: theme.spacing.md,
   },
-  betaNoticeTitle: {
+  accountNoticeTitle: {
     color: theme.colors.primary.dark,
     fontWeight: '800',
     marginBottom: 4,
   },
-  betaNoticeBody: {
+  accountNoticeBody: {
     color: theme.colors.text.slate,
     lineHeight: theme.typography.body2.lineHeight,
     marginBottom: theme.spacing.sm,
   },
-  betaNoticeActions: {
+  accountNoticeActions: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
     marginTop: theme.spacing.xs,
   },
-  betaNoticeButton: {
+  accountNoticeButton: {
     flex: 1,
     alignItems: 'center',
     borderRadius: theme.borderRadius.md,
@@ -501,7 +504,7 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.primary.main,
     paddingVertical: 10,
   },
-  betaNoticeButtonText: {
+  accountNoticeButtonText: {
     color: theme.colors.primary.main,
     fontWeight: '800',
   },
