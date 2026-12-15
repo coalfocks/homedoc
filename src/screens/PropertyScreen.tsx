@@ -4,7 +4,12 @@ import { Text } from '@rneui/themed';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { useAreas, useProperty } from '../hooks/useData';
+import {
+  useAreas,
+  useAssignedContractorAreas,
+  useProperty,
+} from '../hooks/useData';
+import { useAuth } from '../contexts/AuthContext';
 import { useBilling } from '../hooks/useBilling';
 import { supabase } from '../lib/supabase';
 import {
@@ -22,6 +27,7 @@ import { theme } from '../utils/theme';
 import { formatAddressBlock } from '../utils/address';
 import { SortOrder, sortRecords } from '../utils/sortRecords';
 import { showDialog } from '../utils/dialogs';
+import { scansEnabled } from '../config/scans';
 
 type PropertyScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Property'>;
@@ -33,12 +39,19 @@ const PropertyScreen: React.FC<PropertyScreenProps> = ({
   route,
 }) => {
   const { property, loading, error } = useProperty(route.params.propertyId);
+  const { user } = useAuth();
   const { areas } = useAreas(route.params.propertyId);
+  const { assignments } = useAssignedContractorAreas(user?.id);
   const { isPro } = useBilling();
   const [sortOrder, setSortOrder] = useState<SortOrder>('alphabetical');
   const sortedAreas = useMemo(
     () => sortRecords(areas, sortOrder, (area) => area.name),
     [areas, sortOrder],
+  );
+  const contractorOnlyForProperty = assignments.some(
+    (assignment) =>
+      assignment.areas?.property_id === route.params.propertyId &&
+      property?.user_id !== user?.id,
   );
 
   if (loading) {
@@ -173,6 +186,28 @@ const PropertyScreen: React.FC<PropertyScreenProps> = ({
           </Text>
           <Text style={styles.handoffAction}>See Pro</Text>
         </TouchableOpacity>
+      ) : null}
+
+      {scansEnabled && !contractorOnlyForProperty ? (
+        <View style={styles.scansCard}>
+          <View style={styles.scansCopy}>
+            <Text style={styles.scansTitle}>3D Scans</Text>
+            <Text style={styles.scansBody}>
+              Import a private GLB model and pin repairs, utilities, and notes
+              to exact surfaces.
+            </Text>
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Open 3D scans for this property"
+            style={styles.scansButton}
+            onPress={() =>
+              navigation.navigate('Scans', { propertyId: property.id })
+            }
+          >
+            <Text style={styles.scansButtonText}>Open scans</Text>
+          </TouchableOpacity>
+        </View>
       ) : null}
 
       <SectionTitle
@@ -331,6 +366,37 @@ const styles = StyleSheet.create({
     color: theme.colors.secondary.light,
     fontWeight: '800',
   },
+  scansCard: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    padding: theme.spacing.lg,
+    borderRadius: theme.borderRadius.md,
+    backgroundColor: 'rgba(63, 127, 104, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(63, 127, 104, 0.22)',
+    marginBottom: theme.spacing.xl,
+  },
+  scansCopy: { flex: 1, minWidth: 220 },
+  scansTitle: {
+    color: theme.colors.primary.dark,
+    fontSize: theme.typography.h4.fontSize,
+    fontWeight: '800',
+  },
+  scansBody: {
+    marginTop: 4,
+    color: theme.colors.text.slate,
+    lineHeight: theme.typography.body2.lineHeight,
+  },
+  scansButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.borderRadius.sm,
+    backgroundColor: theme.colors.primary.dark,
+  },
+  scansButtonText: { color: theme.colors.primary.contrast, fontWeight: '800' },
   actionButton: {
     paddingHorizontal: theme.spacing.md,
     paddingVertical: 12,

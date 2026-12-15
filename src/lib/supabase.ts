@@ -88,6 +88,15 @@ export type Note = {
   reminder_at?: string | null;
   created_at: string;
   updated_at: string;
+  areas?: {
+    id?: string;
+    name?: string | null;
+    property_id?: string;
+    properties?: {
+      id?: string;
+      name?: string | null;
+    } | null;
+  } | null;
 };
 
 export type ContractorAreaAccess = {

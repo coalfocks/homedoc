@@ -10,6 +10,7 @@
     "web": "expo start --web",
     "build:ios:device": "eas build --platform ios --profile preview",
     "build:ios:testflight": "eas build --platform ios --profile production",
+    "build:scan-viewer": "node scripts/build-scan-viewer.mjs",
     "submit:ios:testflight": "eas submit --platform ios --profile production",
     "lint": "eslint . --ext .ts,.tsx",
     "format": "prettier --write .",

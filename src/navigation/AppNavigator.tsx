@@ -31,6 +31,9 @@ import CreateNoteScreen from '../screens/CreateNoteScreen';
 import CreateTodoScreen from '../screens/CreateTodoScreen';
 import UpgradeScreen from '../screens/UpgradeScreen';
 import InviteContractorScreen from '../screens/InviteContractorScreen';
+import ScansScreen from '../screens/ScansScreen';
+import ScanViewerScreen from '../screens/ScanViewerScreen';
+import { PropertyScan } from '../lib/scans';
 
 export type RootStackParamList = {
   Main: undefined;
@@ -49,6 +52,8 @@ export type RootStackParamList = {
   CreateNote: { areaId: string };
   CreateTodo: { areaId?: string };
   InviteContractor: { areaId: string };
+  Scans: { propertyId: string; areaId?: string };
+  ScanViewer: { scan: PropertyScan };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -229,6 +234,16 @@ const createSectionStack = (Home: React.ComponentType<any>) => {
           name="InviteContractor"
           component={InviteContractorScreen}
           options={{ title: 'Invite Contractor' }}
+        />
+        <Stack.Screen
+          name="Scans"
+          component={ScansScreen}
+          options={{ title: '3D Scans' }}
+        />
+        <Stack.Screen
+          name="ScanViewer"
+          component={ScanViewerScreen}
+          options={{ title: '3D Scan' }}
         />
       </Stack.Navigator>
     );
