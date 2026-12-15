@@ -1,4 +1,9 @@
 {
+  "build": {
+    "env": {
+      "EXPO_PUBLIC_ENABLE_SCANS": "false"
+    }
+  },
   "buildCommand": "npx tsc --noEmit && npm run lint && npm test -- --runInBand && npm run test:db && npx expo export --platform web",
   "outputDirectory": "dist",
   "rewrites": [

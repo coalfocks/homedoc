@@ -27,6 +27,7 @@ import { theme } from '../utils/theme';
 import { SortOrder, sortRecords } from '../utils/sortRecords';
 import { showDialog } from '../utils/dialogs';
 import { formatReminder } from '../utils/reminders';
+import { scansEnabled } from '../config/scans';
 
 type AreaScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Area'>;
@@ -218,6 +219,31 @@ const AreaScreen: React.FC<AreaScreenProps> = ({ navigation, route }) => {
 
       {canManageArea ? (
         <>
+          {scansEnabled ? (
+            <View style={styles.scansCard}>
+              <View style={styles.scansCopy}>
+                <Text style={styles.scansTitle}>3D Scans</Text>
+                <Text style={styles.scansBody}>
+                  View this area’s 3D models or import a GLB with the area
+                  selected automatically.
+                </Text>
+              </View>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`Open 3D scans for ${area.name}`}
+                style={styles.scansButton}
+                onPress={() =>
+                  navigation.navigate('Scans', {
+                    propertyId: area.property_id,
+                    areaId: area.id,
+                  })
+                }
+              >
+                <Text style={styles.scansButtonText}>Open scans</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
           {/* ── Todos section ── */}
           <SectionTitle
             title="Todos in this area"
@@ -582,6 +608,37 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.sm,
     textAlign: 'center',
   },
+  scansCard: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
+    borderRadius: theme.borderRadius.md,
+    backgroundColor: 'rgba(63, 127, 104, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(63, 127, 104, 0.22)',
+  },
+  scansCopy: { flex: 1, minWidth: 220 },
+  scansTitle: {
+    color: theme.colors.primary.dark,
+    fontSize: theme.typography.h4.fontSize,
+    fontWeight: '800',
+  },
+  scansBody: {
+    marginTop: 4,
+    color: theme.colors.text.slate,
+    lineHeight: theme.typography.body2.lineHeight,
+  },
+  scansButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.borderRadius.sm,
+    backgroundColor: theme.colors.primary.dark,
+  },
+  scansButtonText: { color: theme.colors.primary.contrast, fontWeight: '800' },
 });
 
 export default AreaScreen;
