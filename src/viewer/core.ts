@@ -78,6 +78,15 @@ export const createScanViewer = (
       if (dispose) disposeObject(child);
     });
   };
+  const clearPins = () => {
+    [...pinGroup.children].forEach((child) => {
+      pinGroup.remove(child);
+      const material = (child as THREE.Mesh).material;
+      if (Array.isArray(material)) material.forEach(disposeMaterial);
+      else if (material) disposeMaterial(material);
+    });
+    container.dataset.pinCount = '0';
+  };
 
   const resize = () => {
     const width = Math.max(1, container.clientWidth);
@@ -127,6 +136,7 @@ export const createScanViewer = (
         modelGroup.add(gltf.scene);
         try {
           autoFrame(gltf.scene);
+          container.dataset.modelLoaded = 'true';
           emit({ type: 'ready', modelLoaded: true });
         } catch (error) {
           emit({
@@ -153,7 +163,7 @@ export const createScanViewer = (
   };
 
   const setPins = (pins: ViewerPin[]) => {
-    clearChildren(pinGroup, false);
+    clearPins();
     pins.forEach((pin) => {
       const material = new THREE.MeshBasicMaterial({
         color: colors[pin.category],
@@ -165,6 +175,7 @@ export const createScanViewer = (
       mesh.renderOrder = 10;
       pinGroup.add(mesh);
     });
+    container.dataset.pinCount = String(pins.length);
   };
 
   const focusPin = (id: string) => {
@@ -176,6 +187,7 @@ export const createScanViewer = (
       .copy(pin.position)
       .add(direction.multiplyScalar(Math.max(frameRadius * 0.35, 0.3)));
     controls.update();
+    container.dataset.focusedPin = id;
   };
 
   const eventPointer = (event: PointerEvent) => {
@@ -252,7 +264,7 @@ export const createScanViewer = (
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
       clearChildren(modelGroup);
-      clearChildren(pinGroup, false);
+      clearPins();
       pinGeometry.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

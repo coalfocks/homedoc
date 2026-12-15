@@ -34,6 +34,7 @@ import InviteContractorScreen from '../screens/InviteContractorScreen';
 import ScansScreen from '../screens/ScansScreen';
 import ScanViewerScreen from '../screens/ScanViewerScreen';
 import { PropertyScan } from '../lib/scans';
+import { scansEnabled } from '../config/scans';
 
 export type RootStackParamList = {
   Main: undefined;
@@ -235,16 +236,20 @@ const createSectionStack = (Home: React.ComponentType<any>) => {
           component={InviteContractorScreen}
           options={{ title: 'Invite Contractor' }}
         />
-        <Stack.Screen
-          name="Scans"
-          component={ScansScreen}
-          options={{ title: '3D Scans' }}
-        />
-        <Stack.Screen
-          name="ScanViewer"
-          component={ScanViewerScreen}
-          options={{ title: '3D Scan' }}
-        />
+        {scansEnabled ? (
+          <>
+            <Stack.Screen
+              name="Scans"
+              component={ScansScreen}
+              options={{ title: '3D Scans' }}
+            />
+            <Stack.Screen
+              name="ScanViewer"
+              component={ScanViewerScreen}
+              options={{ title: '3D Scan' }}
+            />
+          </>
+        ) : null}
       </Stack.Navigator>
     );
   };
