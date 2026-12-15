@@ -161,6 +161,15 @@ export const validateAnnotationInput = (input: AnnotationInput) => {
   return { ...input, title, body };
 };
 
+export const validateAnnotationCount = (existingCount: number) => {
+  if (existingCount >= MAX_ANNOTATIONS_PER_SCAN) {
+    throw new ScanDataError(
+      `A scan can have at most ${MAX_ANNOTATIONS_PER_SCAN} annotations.`,
+      'validation',
+    );
+  }
+};
+
 export const validateGlb = (
   bytes: ArrayBuffer | Uint8Array,
   declaredSize?: number,
@@ -355,7 +364,9 @@ export const createAnnotation = async (
   scanId: string,
   createdBy: string,
   input: AnnotationInput,
+  existingCount?: number,
 ) => {
+  if (existingCount !== undefined) validateAnnotationCount(existingCount);
   const { data, error } = await supabase
     .from('scan_annotations')
     .insert({

@@ -10,6 +10,7 @@ import {
   isScanLimitError,
   mapScanError,
   validateAnnotationInput,
+  validateAnnotationCount,
   validateGlb,
 } from '../scans';
 
@@ -95,6 +96,11 @@ describe('scan validation', () => {
         body: 'x'.repeat(2001),
       }),
     ).toThrow('2000');
+  });
+
+  it('rejects a 501st annotation before the server backstop', () => {
+    expect(() => validateAnnotationCount(499)).not.toThrow();
+    expect(() => validateAnnotationCount(500)).toThrow('at most 500');
   });
 });
 

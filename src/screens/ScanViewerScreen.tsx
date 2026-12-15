@@ -191,7 +191,7 @@ const ScanViewerScreen: React.FC<Props> = ({ route }) => {
       setSaving(true);
       setError(null);
       if (editing) await updateAnnotation(editing.id, input);
-      else await createAnnotation(scan.id, user.id, input);
+      else await createAnnotation(scan.id, user.id, input, annotations.length);
       resetForm();
       await refresh();
     } catch (requestError) {
@@ -300,7 +300,13 @@ const ScanViewerScreen: React.FC<Props> = ({ route }) => {
             accessibilityRole="button"
             accessibilityState={{ selected: placeMode }}
             style={[styles.placeButton, placeMode && styles.placeButtonActive]}
-            onPress={() => setPlaceMode((value) => !value)}
+            onPress={() => {
+              if (annotations.length >= 500) {
+                setError('A scan can have at most 500 annotations.');
+                return;
+              }
+              setPlaceMode((value) => !value);
+            }}
           >
             <Text
               style={[styles.placeText, placeMode && styles.placeTextActive]}
