@@ -11,8 +11,7 @@ const deletedScanPaths = [
   `${deletedPropertyId}/00000000-0000-4000-8000-000000000020.glb`,
   `${deletedPropertyId}/00000000-0000-4000-8000-000000000021.glb`,
 ];
-const handedOffScanPath =
-  `${handedOffPropertyId}/00000000-0000-4000-8000-000000000022.glb`;
+const handedOffScanPath = `${handedOffPropertyId}/00000000-0000-4000-8000-000000000022.glb`;
 
 const calls = [];
 

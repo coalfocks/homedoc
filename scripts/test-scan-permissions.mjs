@@ -258,9 +258,10 @@ try {
     );
     assert.equal(
       (
-        await db.query('delete from scan_annotations where id=$1 returning id', [
-          ownAnnotationId,
-        ])
+        await db.query(
+          'delete from scan_annotations where id=$1 returning id',
+          [ownAnnotationId],
+        )
       ).rows.length,
       1,
     );
@@ -332,7 +333,11 @@ try {
       `insert into property_scans(
          id,property_id,name,format,storage_path,size_bytes
        ) values ($1,$2,'Claim','glb',$3,1024)`,
-      [claimedScanId, strangerProperty, scanPath(sharedProperty, claimedScanId)],
+      [
+        claimedScanId,
+        strangerProperty,
+        scanPath(sharedProperty, claimedScanId),
+      ],
     ),
     { code: '23514' },
   );
@@ -401,16 +406,12 @@ try {
   await setUser(users.free);
   await db.query(
     'insert into properties(id,name,user_id) values ($1,$2,$3),($4,$5,$3)',
-    [
-      freePropertyOne,
-      'Free one',
-      users.free,
-      freePropertyTwo,
-      'Free two',
-    ],
+    [freePropertyOne, 'Free one', users.free, freePropertyTwo, 'Free two'],
   );
   await resetRole();
-  await db.query('delete from public.beta_access where user_id=$1', [users.free]);
+  await db.query('delete from public.beta_access where user_id=$1', [
+    users.free,
+  ]);
   await setUser(users.free);
   await insertScan({
     scanId: id(202),
@@ -428,10 +429,11 @@ try {
 
   const proProperty = id(210);
   await resetRole();
-  await db.query(
-    'insert into properties(id,name,user_id) values ($1,$2,$3)',
-    [proProperty, 'Pro home', users.pro],
-  );
+  await db.query('insert into properties(id,name,user_id) values ($1,$2,$3)', [
+    proProperty,
+    'Pro home',
+    users.pro,
+  ]);
   await setUser(users.pro);
   const proScans = [];
   for (let index = 0; index < 20; index += 1) {
@@ -477,10 +479,11 @@ try {
   const cascadeScan = id(251);
   const cascadeAnnotation = id(252);
   await resetRole();
-  await db.query(
-    'insert into properties(id,name,user_id) values ($1,$2,$3)',
-    [cascadeProperty, 'Cascade home', users.cascade],
-  );
+  await db.query('insert into properties(id,name,user_id) values ($1,$2,$3)', [
+    cascadeProperty,
+    'Cascade home',
+    users.cascade,
+  ]);
   await setUser(users.cascade);
   await insertScan({
     scanId: cascadeScan,
@@ -502,10 +505,7 @@ try {
     1,
   );
   await resetRole();
-  assert.equal(
-    await visibleCount('property_scans', 'id=$1', [cascadeScan]),
-    0,
-  );
+  assert.equal(await visibleCount('property_scans', 'id=$1', [cascadeScan]), 0);
   assert.equal(
     await visibleCount('scan_annotations', 'id=$1', [cascadeAnnotation]),
     0,
@@ -528,10 +528,11 @@ try {
   ]) {
     assert.equal(
       (
-        await db.query(
-          'select has_function_privilege($1,$2,$3) as allowed',
-          ['anon', `public.${functionName}`, 'EXECUTE'],
-        )
+        await db.query('select has_function_privilege($1,$2,$3) as allowed', [
+          'anon',
+          `public.${functionName}`,
+          'EXECUTE',
+        ])
       ).rows[0].allowed,
       false,
       `anon cannot execute ${functionName}`,

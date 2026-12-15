@@ -274,10 +274,7 @@ function addImagePath(paths: Set<string>, value: string | null | undefined) {
   paths.add(value);
 }
 
-function addStoragePath(
-  paths: Set<string>,
-  value: string | null | undefined,
-) {
+function addStoragePath(paths: Set<string>, value: string | null | undefined) {
   if (!value || value.startsWith('/') || value.includes('..')) return;
   paths.add(value);
 }
