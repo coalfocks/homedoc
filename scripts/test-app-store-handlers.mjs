@@ -454,3 +454,5 @@ assert.equal(checkout.createdSessions.length, 0);
 console.log(
   'Stripe checkout passed: monthly and annual selection, monthly default, interval rejection, and recurring amount/period validation.',
 );
+
+await import('./test-delete-account.mjs');

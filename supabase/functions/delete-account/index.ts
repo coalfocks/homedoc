@@ -34,6 +34,7 @@ serve(async (req: Request) => {
 
   try {
     const imagePathsToDelete = new Set<string>();
+    const scanPathsToDelete = new Set<string>();
 
     const { data: properties, error: propertyError } = await adminClient
       .from('properties')
@@ -74,6 +75,19 @@ serve(async (req: Request) => {
       }
 
       addImagePath(imagePathsToDelete, property.image_url);
+
+      const { data: scans, error: scansError } = await adminClient
+        .from('property_scans')
+        .select('storage_path')
+        .eq('property_id', property.id);
+
+      if (scansError) {
+        return jsonError(500, scansError.message);
+      }
+
+      for (const scan of scans ?? []) {
+        addStoragePath(scanPathsToDelete, scan.storage_path);
+      }
 
       const { data: areas, error: areaError } = await adminClient
         .from('areas')
@@ -156,6 +170,16 @@ serve(async (req: Request) => {
 
       if (storageDeleteError) {
         return jsonError(500, storageDeleteError.message);
+      }
+    }
+
+    if (scanPathsToDelete.size > 0) {
+      const { error: scanStorageDeleteError } = await adminClient.storage
+        .from('scans')
+        .remove([...scanPathsToDelete]);
+
+      if (scanStorageDeleteError) {
+        return jsonError(500, scanStorageDeleteError.message);
       }
     }
 
@@ -247,6 +271,14 @@ async function findReplacementOwner(
 
 function addImagePath(paths: Set<string>, value: string | null | undefined) {
   if (!value || /^(https?:|file:|content:|data:|blob:)/i.test(value)) return;
+  paths.add(value);
+}
+
+function addStoragePath(
+  paths: Set<string>,
+  value: string | null | undefined,
+) {
+  if (!value || value.startsWith('/') || value.includes('..')) return;
   paths.add(value);
 }
 
